@@ -1,0 +1,349 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { ui, useTranslations, typeNames, regions, regionsEn, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const regionList = lang === 'es' ? regions : regionsEn;
+const types = Object.keys(typeNames.es);
+
+const modes = [
+  { id: 'silhouette', icon: 'orb' },
+  { id: 'classic', icon: 'clues' },
+  { id: 'ask', icon: 'question' },
+  { id: 'interrogate', icon: 'magnifier' },
+  { id: 'charades', icon: 'mime' },
+] as const;
+
+const durations = [30, 60, 90, 120, 180];
+const cardCounts = [10, 20, 30, 50];
+const cardTimes = [10, 15, 20, 30, 0];
+
+// Textos que necesita el script del juego.
+const clientKeys = [
+  'ready.forehead', 'ready.hand', 'ready.tilt', 'ready.tap', 'ready.buttons', 'ready.turn',
+  'ready.motionDenied', 'ready.silhouette', 'ready.silhouette.sub', 'wait.forehead', 'wait.skip',
+  'play.correct', 'play.pass', 'play.timeUp', 'play.guessed', 'play.skip', 'play.correctBtn',
+  'reveal.point', 'reveal.nobody', 'pause.endTurn', 'pause.endGame',
+  'turn.points', 'turn.point', 'turn.next', 'turn.results', 'turn.empty', 'final.winner',
+  'final.tie', 'round', 'game.team', 'game.player', 'filters.empty', 'filters.gen',
+] as const;
+const clientText = {
+  ...Object.fromEntries(clientKeys.map((k) => [k, ui[lang][k]])),
+  types: typeNames[lang],
+};
+---
+
+<section id="jugar" class="setup" aria-labelledby="setup-title">
+  <h2 id="setup-title" class="visually-hidden">{t('nav.play')}</h2>
+  <form id="setup-form" class="setup-form" novalidate data-mode="silhouette">
+    <fieldset class="panel">
+      <legend>{t('modes.title')}</legend>
+      <div class="mode-grid">
+        {
+          modes.map((m) => (
+            <label class="mode-card">
+              <input type="radio" name="mode" value={m.id} checked={m.id === 'silhouette'} />
+              <span class="mode-icon">
+                {m.icon === 'orb' ? <Logo size={48} /> : <Icon name={m.icon} size={48} />}
+              </span>
+              <span class="mode-name">{t(`mode.${m.id}`)}</span>
+              <span class="mode-desc">{t(`mode.${m.id}.desc`)}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <fieldset class="panel">
+      <legend>{t('filters.title')}</legend>
+
+      <div class="field">
+        <div class="field-head">
+          <span class="field-label" id="gens-label">{t('filters.gens')}</span>
+          <span class="mini-actions">
+            <button type="button" class="link-btn" data-check="gens" data-value="all">{t('filters.all')}</button>
+            <button type="button" class="link-btn" data-check="gens" data-value="none">{t('filters.none')}</button>
+          </span>
+        </div>
+        <div class="chips" role="group" aria-labelledby="gens-label">
+          {
+            regionList.map((r, i) => (
+              <label class="chip chip-gen">
+                <input type="checkbox" name="gens" value={i + 1} checked />
+                <span>
+                  <b>{i + 1}</b> {r}
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <span class="field-label" id="types-label">{t('filters.types')}</span>
+          <span class="mini-actions">
+            <button type="button" class="link-btn" data-check="types" data-value="none">{t('filters.clear')}</button>
+          </span>
+        </div>
+        <p class="hint">{t('filters.types.hint')}</p>
+        <div class="chips" role="group" aria-labelledby="types-label">
+          {
+            types.map((type) => (
+              <label class="chip chip-type" style={`--type: var(--t-${type})`}>
+                <input type="checkbox" name="types" value={type} />
+                <span>{typeNames[lang][type]}</span>
+              </label>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="stage-label">{t('filters.stage')}</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="stage-label">
+          {
+            (['all', 'first', 'final'] as const).map((s) => (
+              <label>
+                <input type="radio" name="stage" value={s} checked={s === 'all'} />
+                <span>{t(`filters.stage.${s}`)}</span>
+              </label>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="switches">
+        <label class="switch"><input type="checkbox" name="legendary" checked role="switch" /><span>{t('filters.legendary')}</span></label>
+        <label class="switch"><input type="checkbox" name="mythical" checked role="switch" /><span>{t('filters.mythical')}</span></label>
+        <label class="switch"><input type="checkbox" name="starters" role="switch" /><span>{t('filters.starters')}</span></label>
+      </div>
+
+      <p class="pool" aria-live="polite">
+        <output id="pool-count">…</output> <span>{t('filters.count')}</span>
+      </p>
+    </fieldset>
+
+    <fieldset class="panel">
+      <legend>{t('game.title')}</legend>
+
+      <div class="field">
+        <span class="field-label" id="group-label">{t('game.groupBy')}</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="group-label">
+          <label><input type="radio" name="groupBy" value="players" checked /><span>{t('game.byPlayers')}</span></label>
+          <label><input type="radio" name="groupBy" value="teams" /><span>{t('game.byTeams')}</span></label>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label class="stepper">
+          <span class="field-label">{t('game.count')}</span>
+          <input type="number" name="count" min="1" max="12" value="2" inputmode="numeric" />
+        </label>
+        <label class="stepper" data-turns>
+          <span class="field-label">{t('game.rounds')}</span>
+          <input type="number" name="rounds" min="1" max="10" value="1" inputmode="numeric" />
+        </label>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="names-label">{t('game.names')}</span>
+        <div class="team-names" id="team-names" role="group" aria-labelledby="names-label"></div>
+      </div>
+
+      <div class="field" data-turns>
+        <span class="field-label" id="duration-label">{t('game.duration')}</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="duration-label">
+          {
+            durations.map((d) => (
+              <label>
+                <input type="radio" name="duration" value={d} checked={d === 60} />
+                <span>{d}{t('game.seconds')}</span>
+              </label>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="field" data-silhouette>
+        <span class="field-label" id="cards-label">{t('game.cards')}</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="cards-label">
+          {
+            cardCounts.map((n) => (
+              <label>
+                <input type="radio" name="cards" value={n} checked={n === 20} />
+                <span>{n}</span>
+              </label>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="field" data-silhouette>
+        <span class="field-label" id="cardtime-label">{t('game.cardTime')}</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="cardtime-label">
+          {
+            cardTimes.map((n) => (
+              <label>
+                <input type="radio" name="cardTime" value={n} checked={n === 15} />
+                <span>{n ? `${n}${t('game.seconds')}` : t('game.noLimit')}</span>
+              </label>
+            ))
+          }
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="panel">
+      <legend>{t('display.title')}</legend>
+      <div class="field" data-turns>
+        <span class="field-label" id="display-label">{t('display.show')}</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="display-label">
+          {
+            (['both', 'name', 'image'] as const).map((d) => (
+              <label>
+                <input type="radio" name="display" value={d} checked={d === 'both'} />
+                <span>{t(`display.${d}`)}</span>
+              </label>
+            ))
+          }
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label" id="art-label">{t('display.art')}</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="art-label">
+          <label><input type="radio" name="art" value="hd" checked /><span>{t('display.art.hd')}</span></label>
+          <label><input type="radio" name="art" value="pixel" /><span>{t('display.art.pixel')}</span></label>
+        </div>
+      </div>
+      <div class="field" data-turns>
+        <span class="field-label" id="control-label">{t('controls.title')}</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="control-label">
+          {
+            (['auto', 'tilt', 'tap'] as const).map((c) => (
+              <label>
+                <input type="radio" name="control" value={c} checked={c === 'auto'} />
+                <span>{t(`controls.${c}`)}</span>
+              </label>
+            ))
+          }
+        </div>
+      </div>
+      <div class="switches">
+        <label class="switch"><input type="checkbox" name="info" role="switch" /><span>{t('display.info')}</span></label>
+        <label class="switch" data-turns><input type="checkbox" name="invert" role="switch" /><span>{t('controls.invert')}</span></label>
+        <label class="switch"><input type="checkbox" name="sound" checked role="switch" /><span>{t('controls.sound')}</span></label>
+        <label class="switch"><input type="checkbox" name="vibration" checked role="switch" /><span>{t('controls.vibration')}</span></label>
+      </div>
+    </fieldset>
+
+    <div class="start-bar">
+      <button type="submit" class="btn btn-primary btn-xl" id="start-btn" disabled>
+        <span id="start-label" data-ready={t('start')}>{t('loading')}</span>
+      </button>
+    </div>
+  </form>
+</section>
+
+<!-- Escenario a pantalla completa donde transcurre la partida -->
+<div id="stage" class="stage" hidden data-screen="ready">
+  <section class="screen screen-ready" data-for="ready">
+    <p class="turn-of" id="turn-of"><span id="ready-turn-label"></span> <strong id="ready-team"></strong></p>
+    <p class="ready-icon" id="ready-icon"><Logo size={96} /></p>
+    <p class="ready-round" id="ready-round"></p>
+    <p class="ready-main" id="ready-main"></p>
+    <p class="ready-sub" id="ready-sub"></p>
+    <p class="ready-rotate">{t('ready.rotate')}</p>
+    <div class="screen-actions">
+      <button type="button" class="btn btn-primary btn-xl" id="ready-start">{t('ready.start')}</button>
+      <button type="button" class="btn btn-ghost" data-action="quit">{t('pause.quit')}</button>
+    </div>
+  </section>
+
+  <section class="screen screen-wait" data-for="wait">
+    <p class="wait-icon"><Icon name="phone" size={112} /></p>
+    <p class="ready-main">{t('wait.forehead')}</p>
+    <p class="ready-sub">{t('wait.skip')}</p>
+  </section>
+
+  <section class="screen screen-countdown" data-for="countdown" aria-live="assertive">
+    <p class="countdown" id="countdown">3</p>
+  </section>
+
+  <section class="screen screen-play" data-for="play">
+    <div class="hud">
+      <span class="hud-timer" id="timer" role="timer">60</span>
+      <span class="hud-score"><Icon name="star" size={28} /><span id="score">0</span></span>
+      <button type="button" class="icon-btn" id="pause-btn" aria-label={t('play.pause')}>
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><rect x="6" y="5" width="4" height="14" fill="currentColor"/><rect x="14" y="5" width="4" height="14" fill="currentColor"/></svg>
+      </button>
+    </div>
+    <div class="timebar" aria-hidden="true"><span id="timebar"></span></div>
+    <div class="card" id="card">
+      <div class="card-figure" id="card-figure">
+        <img id="card-img" alt="" decoding="async" />
+        <span class="mystery"><Icon name="question" size={160} swap={{ y: '#ffffff', k: '#000000' }} /></span>
+      </div>
+      <div class="card-text">
+        <p class="card-name" id="card-name"></p>
+        <p class="card-info" id="card-info"></p>
+        <p class="reveal-msg" id="reveal-msg"></p>
+      </div>
+    </div>
+    <div class="tap-zones" id="tap-zones">
+      <button type="button" class="tap-zone tap-pass" data-answer="pass"><Icon name="skip" size={28} /><span id="label-pass">{t('play.skip')}</span></button>
+      <button type="button" class="tap-zone tap-correct" data-answer="correct"><Icon name="check" size={28} /><span id="label-correct">{t('play.guessed')}</span></button>
+    </div>
+    <div class="feedback" id="feedback" aria-live="assertive"></div>
+  </section>
+
+  <section class="screen screen-turn" data-for="turn">
+    <h2>{t('turn.title')}</h2>
+    <p class="turn-score" id="turn-score"></p>
+    <ol class="turn-log" id="turn-log"></ol>
+    <div class="screen-actions">
+      <button type="button" class="btn btn-primary btn-xl" id="turn-next"></button>
+      <button type="button" class="btn btn-ghost" data-action="quit">{t('pause.quit')}</button>
+    </div>
+  </section>
+
+  <section class="screen screen-final" data-for="final">
+    <h2>{t('final.title')}</h2>
+    <p class="final-winner" id="final-winner"></p>
+    <ol class="scoreboard" id="scoreboard"></ol>
+    <div class="screen-actions">
+      <button type="button" class="btn btn-primary btn-xl" id="final-again">{t('final.again')}</button>
+      <button type="button" class="btn btn-ghost" data-action="quit">{t('final.settings')}</button>
+    </div>
+  </section>
+
+  <dialog id="pause-dialog" aria-labelledby="pause-title">
+    <h1 id="pause-title">{t('pause.title')}</h1>
+    <form method="dialog" class="dialog-actions">
+      <button class="btn btn-primary" value="resume" autofocus>{t('pause.resume')}</button>
+      <button class="btn" value="end" id="pause-end">{t('pause.endTurn')}</button>
+      <button class="btn btn-ghost" value="quit">{t('pause.quit')}</button>
+    </form>
+  </dialog>
+
+  <dialog id="who-dialog" aria-labelledby="who-title">
+    <h1 id="who-title">{t('who.title')}</h1>
+    <form method="dialog" class="dialog-actions">
+      <div class="who-list" id="who-list"></div>
+      <button class="btn btn-ghost" value="">{t('who.cancel')}</button>
+    </form>
+  </dialog>
+</div>
+
+<template id="icon-check"><Icon name="check" size={24} /></template>
+<template id="icon-skip"><Icon name="skip" size={24} /></template>
+
+<script type="application/json" id="game-text" set:html={JSON.stringify({ lang, text: clientText })} />
+
+<script>
+  import { initGame } from '../scripts/game/main';
+  initGame();
+</script>

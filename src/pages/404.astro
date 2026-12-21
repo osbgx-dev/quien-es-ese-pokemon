@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { routes, withBase, useTranslations } from '../i18n/ui';
+const t = useTranslations('es');
+---
+<Base lang="es" route={null} title={`${t('notfound.title')} · ¿Quién es ese Pokémon?`} description={t('notfound.text')} noindex>
+  <article class="wrap prose">
+    <h1>{t('notfound.title')}</h1>
+    <p>{t('notfound.text')}</p>
+    <p><a class="btn btn-primary" href={withBase(routes.home.es)}>{t('notfound.back')}</a></p>
+  </article>
+</Base>

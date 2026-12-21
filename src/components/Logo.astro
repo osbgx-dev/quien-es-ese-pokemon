@@ -1,0 +1,10 @@
+---
+// Logo original: esfera negra pixel art con interrogación sobre fondo amarillo.
+import { spriteRects } from '../icons/pixel.mjs';
+interface Props { size?: number }
+const { size = 36 } = Astro.props;
+---
+<svg width={size} height={size} viewBox="0 0 20 20" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+  <rect width="20" height="20" rx="4" fill="#ffcf3f" />
+  <g set:html={spriteRects('orb', {}, 2, 2)} />
+</svg>

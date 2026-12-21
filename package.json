@@ -1,0 +1,26 @@
+{
+  "name": "quien-es-ese-pokemon",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "¿Quién es ese Pokémon? Juego de fiesta para adivinar Pokémon por su silueta o con el móvil en la frente. Proyecto fan, no oficial.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "data": "node scripts/fetch-pokemon.mjs",
+    "assets": "node scripts/make-assets.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource/jersey-10": "^5.3.1",
+    "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,24 @@
+---
+import Logo from './Logo.astro';
+import { routes, withBase, useTranslations, siteName, type Lang, type RouteKey } from '../i18n/ui';
+
+interface Props { lang: Lang; route: RouteKey | null }
+const { lang, route } = Astro.props;
+const t = useTranslations(lang);
+const other: Lang = lang === 'es' ? 'en' : 'es';
+const home = withBase(routes.home[lang]);
+const switchHref = withBase(routes[route ?? 'home'][other]);
+---
+<header class="site-header">
+  <nav class="site-nav" aria-label={lang === 'es' ? 'Principal' : 'Main'}>
+    <a class="brand" href={home}>
+      <Logo size={36} />
+      <span>{siteName(lang)}</span>
+    </a>
+    <ul>
+      <li><a href={`${home}#jugar`}>{t('nav.play')}</a></li>
+      <li><a href={`${home}#como-jugar`}>{t('nav.how')}</a></li>
+      <li><a href={switchHref} hreflang={other} lang={other}>{t('nav.lang')}</a></li>
+    </ul>
+  </nav>
+</header>

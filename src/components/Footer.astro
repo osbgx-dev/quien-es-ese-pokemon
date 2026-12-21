@@ -1,0 +1,16 @@
+---
+import { routes, withBase, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const repo = import.meta.env.PUBLIC_REPO_URL;
+---
+<footer class="site-footer">
+  <p class="disclaimer">{t('footer.disclaimer')}</p>
+  <ul>
+    <li>{t('footer.data')} <a href="https://pokeapi.co/" rel="noopener">PokeAPI</a></li>
+    <li><a href={withBase(routes.legal[lang])}>{t('nav.legal')}</a></li>
+    {repo && <li><a href={repo} rel="noopener">{t('footer.code')}</a></li>}
+  </ul>
+</footer>

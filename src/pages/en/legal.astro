@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import { useTranslations } from '../../i18n/ui';
+const t = useTranslations('en');
+const repo = import.meta.env.PUBLIC_REPO_URL;
+---
+<Base lang="en" route="legal" title={`${t('legal.title')} · Who’s That Pokémon?`} description={t('legal.description')}>
+  <article class="wrap prose">
+    <h1>{t('legal.title')}</h1>
+
+    <h2>Unofficial fan project</h2>
+    <p>
+      This site is a free, non-profit personal project made by fans. It has no ads, sells nothing and does not take
+      donations.
+    </p>
+    <p>
+      Pokémon, Pokémon names and their images are the property of Nintendo, Game Freak, Creatures Inc. and The Pokémon
+      Company. This site is not affiliated with, sponsored or endorsed by any of them. If you hold any rights and want
+      content removed, open an issue in the repository and it will be handled.
+    </p>
+
+    <h2>Where the data comes from</h2>
+    <p>
+      Names, types and generations come from <a href="https://pokeapi.co/" rel="noopener">PokeAPI</a>. They are
+      downloaded once when the site is built, to avoid overloading the service. Images load directly from the
+      <a href="https://github.com/PokeAPI/sprites" rel="noopener">PokeAPI sprites repository</a> and are not hosted
+      on this site.
+    </p>
+    <p>The logo, pixel art, design and code are original.</p>
+
+    <h2>Privacy</h2>
+    <p>
+      No accounts, cookies, analytics or tracking. Your settings are stored only in your browser
+      (<code>localStorage</code>) so they are remembered next time. The motion sensor is used only to detect tilting,
+      and nothing leaves your device.
+    </p>
+
+    <h2>Code</h2>
+    <p>
+      The site’s code is released under the MIT license.
+      {repo && <>See it on <a href={repo} rel="noopener">GitHub</a>.</>}
+      The license covers only the original code, not third-party trademarks or images.
+    </p>
+  </article>
+</Base>

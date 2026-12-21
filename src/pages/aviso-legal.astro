@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import { useTranslations } from '../i18n/ui';
+const t = useTranslations('es');
+const repo = import.meta.env.PUBLIC_REPO_URL;
+---
+<Base lang="es" route="legal" title={`${t('legal.title')} · ¿Quién es ese Pokémon?`} description={t('legal.description')}>
+  <article class="wrap prose">
+    <h1>{t('legal.title')}</h1>
+
+    <h2>Proyecto fan no oficial</h2>
+    <p>
+      Este sitio es un proyecto personal, gratuito y sin ánimo de lucro, hecho por fans. No tiene anuncios, no vende nada
+      y no acepta donaciones.
+    </p>
+    <p>
+      Pokémon, los nombres de los Pokémon y sus imágenes son propiedad de Nintendo, Game Freak, Creatures Inc. y The
+      Pokémon Company. Este sitio no está afiliado, patrocinado ni respaldado por ninguna de ellas. Si eres titular de
+      algún derecho y quieres que se retire algún contenido, abre una incidencia en el repositorio y se atenderá.
+    </p>
+
+    <h2>De dónde salen los datos</h2>
+    <p>
+      Los nombres, tipos y generaciones provienen de <a href="https://pokeapi.co/" rel="noopener">PokeAPI</a>. Se
+      descargan una sola vez al preparar el sitio, para no saturar su servicio. Las imágenes se cargan directamente
+      desde el <a href="https://github.com/PokeAPI/sprites" rel="noopener">repositorio de sprites de PokeAPI</a> y no
+      se alojan en este sitio.
+    </p>
+    <p>El logotipo, los dibujos en pixel art, el diseño y el código son originales.</p>
+
+    <h2>Privacidad</h2>
+    <p>
+      No hay cuentas, cookies, analítica ni seguimiento. Tus ajustes se guardan solo en tu navegador
+      (<code>localStorage</code>) para recordarlos la próxima vez. El sensor de movimiento se usa únicamente para
+      detectar si inclinas el móvil y nada sale de tu dispositivo.
+    </p>
+
+    <h2>Código</h2>
+    <p>
+      El código del sitio se publica con licencia MIT.
+      {repo && <>Puedes verlo en <a href={repo} rel="noopener">GitHub</a>.</>}
+      La licencia cubre solo el código propio, no las marcas ni las imágenes de terceros.
+    </p>
+  </article>
+</Base>

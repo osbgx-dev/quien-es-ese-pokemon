@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import Game from './Game.astro';
+import { routes, useTranslations, siteName, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const url = new URL(import.meta.env.BASE_URL.replace(/\/$/, '') + routes.home[lang], Astro.site).href;
+const faqs = [1, 2, 3, 4, 5, 6] as const;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: siteName(lang),
+    url,
+    description: t('meta.description'),
+    applicationCategory: 'GameApplication',
+    genre: 'Party game',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript',
+    inLanguage: lang,
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((n) => ({
+      '@type': 'Question',
+      name: t(`faq.${n}.q`),
+      acceptedAnswer: { '@type': 'Answer', text: t(`faq.${n}.a`) },
+    })),
+  },
+];
+---
+
+<Base lang={lang} route="home" title={t('meta.title')} description={t('meta.description')} jsonLd={jsonLd}>
+  <section class="hero wrap">
+    <p class="kicker">{t('hero.kicker')}</p>
+    <h1>{t('hero.title')}</h1>
+    <p>{t('hero.lead')}</p>
+  </section>
+
+  <Game lang={lang} />
+
+  <section id="como-jugar" class="content-section wrap" aria-labelledby="how-title">
+    <h2 id="how-title">{t('how.title')}</h2>
+    <ol class="steps">
+      {
+        ([1, 2, 3, 4] as const).map((n) => (
+          <li>
+            <h3>{t(`how.${n}.t`)}</h3>
+            <p>{t(`how.${n}.d`)}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section id="preguntas" class="content-section wrap faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">{t('faq.title')}</h2>
+    {
+      faqs.map((n) => (
+        <details name="faq">
+          <summary>{t(`faq.${n}.q`)}</summary>
+          <p>{t(`faq.${n}.a`)}</p>
+        </details>
+      ))
+    }
+  </section>
+</Base>

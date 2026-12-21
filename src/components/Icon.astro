@@ -1,0 +1,6 @@
+---
+import { spriteSvg } from '../icons/pixel.mjs';
+interface Props { name: string; size?: number; swap?: Record<string, string>; label?: string }
+const { name, size = 32, swap = {}, label = '' } = Astro.props;
+---
+<Fragment set:html={spriteSvg(name, { size, swap, label })} />
