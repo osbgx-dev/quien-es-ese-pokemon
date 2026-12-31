@@ -30,6 +30,11 @@ const clientKeys = [
   'turn.points', 'turn.point', 'turn.next', 'turn.results', 'turn.empty', 'final.winner',
   'final.tie', 'round', 'game.team', 'game.player', 'filters.empty', 'filters.gen',
 ] as const;
+const sumText = {
+  players: t('game.byPlayers'), teams: t('game.byTeams'), s: t('game.seconds'), noLimit: t('game.noLimit'),
+  pokemon: 'Pokémon', hd: t('display.art.hd'), pixel: t('display.art.pixel'),
+  sound: t('controls.sound'), tilt: t('controls.tilt'), tap: t('controls.tap'), auto: t('controls.auto'),
+};
 const clientText = {
   ...Object.fromEntries(clientKeys.map((k) => [k, ui[lang][k]])),
   types: typeNames[lang],
@@ -37,17 +42,21 @@ const clientText = {
 ---
 
 <section id="jugar" class="setup" aria-labelledby="setup-title">
-  <h2 id="setup-title" class="visually-hidden">{t('nav.play')}</h2>
-  <form id="setup-form" class="setup-form" novalidate data-mode="silhouette">
-    <fieldset class="panel">
-      <legend>{t('modes.title')}</legend>
-      <div class="mode-grid">
+  <form id="setup-form" class="setup-form box" novalidate data-mode="silhouette" data-sum={JSON.stringify(sumText)}>
+    <header class="setup-head">
+      <h1 id="setup-title" class="game-title">{t('hero.title')}</h1>
+      <p class="setup-lead">{t('hero.lead')}</p>
+    </header>
+
+    <fieldset class="modes">
+      <legend class="section-title">{t('modes.title')}</legend>
+      <div class="mode-list">
         {
           modes.map((m) => (
-            <label class="mode-card">
+            <label class="mode-row">
               <input type="radio" name="mode" value={m.id} checked={m.id === 'silhouette'} />
               <span class="mode-icon">
-                {m.icon === 'orb' ? <Logo size={48} /> : <Icon name={m.icon} size={48} />}
+                {m.icon === 'orb' ? <Logo size={40} /> : <Icon name={m.icon} size={40} />}
               </span>
               <span class="mode-name">{t(`mode.${m.id}`)}</span>
               <span class="mode-desc">{t(`mode.${m.id}.desc`)}</span>
@@ -57,190 +66,191 @@ const clientText = {
       </div>
     </fieldset>
 
-    <fieldset class="panel">
-      <legend>{t('filters.title')}</legend>
-
-      <div class="field">
-        <div class="field-head">
-          <span class="field-label" id="gens-label">{t('filters.gens')}</span>
-          <span class="mini-actions">
-            <button type="button" class="link-btn" data-check="gens" data-value="all">{t('filters.all')}</button>
-            <button type="button" class="link-btn" data-check="gens" data-value="none">{t('filters.none')}</button>
-          </span>
+    <details class="opt" name="opciones">
+      <summary><span class="section-title">{t('game.title')}</span><span class="opt-sum" id="sum-game"></span></summary>
+      <div class="opt-body">
+        <div class="field">
+          <span class="field-label" id="group-label">{t('game.groupBy')}</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="group-label">
+            <label><input type="radio" name="groupBy" value="players" checked /><span>{t('game.byPlayers')}</span></label>
+            <label><input type="radio" name="groupBy" value="teams" /><span>{t('game.byTeams')}</span></label>
+          </div>
         </div>
-        <div class="chips" role="group" aria-labelledby="gens-label">
-          {
-            regionList.map((r, i) => (
-              <label class="chip chip-gen">
-                <input type="checkbox" name="gens" value={i + 1} checked />
-                <span>
-                  <b>{i + 1}</b> {r}
-                </span>
-              </label>
-            ))
-          }
+
+        <div class="field-row">
+          <label class="stepper">
+            <span class="field-label">{t('game.count')}</span>
+            <input type="number" name="count" min="1" max="12" value="2" inputmode="numeric" />
+          </label>
+          <label class="stepper" data-turns>
+            <span class="field-label">{t('game.rounds')}</span>
+            <input type="number" name="rounds" min="1" max="10" value="1" inputmode="numeric" />
+          </label>
         </div>
-      </div>
 
-      <div class="field">
-        <div class="field-head">
-          <span class="field-label" id="types-label">{t('filters.types')}</span>
-          <span class="mini-actions">
-            <button type="button" class="link-btn" data-check="types" data-value="none">{t('filters.clear')}</button>
-          </span>
+        <div class="field">
+          <span class="field-label" id="names-label">{t('game.names')}</span>
+          <div class="team-names" id="team-names" role="group" aria-labelledby="names-label"></div>
         </div>
-        <p class="hint">{t('filters.types.hint')}</p>
-        <div class="chips" role="group" aria-labelledby="types-label">
-          {
-            types.map((type) => (
-              <label class="chip chip-type" style={`--type: var(--t-${type})`}>
-                <input type="checkbox" name="types" value={type} />
-                <span>{typeNames[lang][type]}</span>
-              </label>
-            ))
-          }
+
+        <div class="field" data-turns>
+          <span class="field-label" id="duration-label">{t('game.duration')}</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="duration-label">
+            {
+              durations.map((d) => (
+                <label>
+                  <input type="radio" name="duration" value={d} checked={d === 60} />
+                  <span>{d}{t('game.seconds')}</span>
+                </label>
+              ))
+            }
+          </div>
         </div>
-      </div>
 
-      <div class="field">
-        <span class="field-label" id="stage-label">{t('filters.stage')}</span>
-        <div class="segmented" role="radiogroup" aria-labelledby="stage-label">
-          {
-            (['all', 'first', 'final'] as const).map((s) => (
-              <label>
-                <input type="radio" name="stage" value={s} checked={s === 'all'} />
-                <span>{t(`filters.stage.${s}`)}</span>
-              </label>
-            ))
-          }
+        <div class="field" data-silhouette>
+          <span class="field-label" id="cards-label">{t('game.cards')}</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="cards-label">
+            {
+              cardCounts.map((n) => (
+                <label>
+                  <input type="radio" name="cards" value={n} checked={n === 20} />
+                  <span>{n}</span>
+                </label>
+              ))
+            }
+          </div>
         </div>
-      </div>
 
-      <div class="switches">
-        <label class="switch"><input type="checkbox" name="legendary" checked role="switch" /><span>{t('filters.legendary')}</span></label>
-        <label class="switch"><input type="checkbox" name="mythical" checked role="switch" /><span>{t('filters.mythical')}</span></label>
-        <label class="switch"><input type="checkbox" name="starters" role="switch" /><span>{t('filters.starters')}</span></label>
-      </div>
-
-      <p class="pool" aria-live="polite">
-        <output id="pool-count">…</output> <span>{t('filters.count')}</span>
-      </p>
-    </fieldset>
-
-    <fieldset class="panel">
-      <legend>{t('game.title')}</legend>
-
-      <div class="field">
-        <span class="field-label" id="group-label">{t('game.groupBy')}</span>
-        <div class="segmented" role="radiogroup" aria-labelledby="group-label">
-          <label><input type="radio" name="groupBy" value="players" checked /><span>{t('game.byPlayers')}</span></label>
-          <label><input type="radio" name="groupBy" value="teams" /><span>{t('game.byTeams')}</span></label>
+        <div class="field" data-silhouette>
+          <span class="field-label" id="cardtime-label">{t('game.cardTime')}</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="cardtime-label">
+            {
+              cardTimes.map((n) => (
+                <label>
+                  <input type="radio" name="cardTime" value={n} checked={n === 15} />
+                  <span>{n ? `${n}${t('game.seconds')}` : t('game.noLimit')}</span>
+                </label>
+              ))
+            }
+          </div>
         </div>
       </div>
+    </details>
 
-      <div class="field-row">
-        <label class="stepper">
-          <span class="field-label">{t('game.count')}</span>
-          <input type="number" name="count" min="1" max="12" value="2" inputmode="numeric" />
-        </label>
-        <label class="stepper" data-turns>
-          <span class="field-label">{t('game.rounds')}</span>
-          <input type="number" name="rounds" min="1" max="10" value="1" inputmode="numeric" />
-        </label>
-      </div>
+    <details class="opt" name="opciones">
+      <summary><span class="section-title">{t('filters.title')}</span><span class="opt-sum" id="sum-filters"></span></summary>
+      <div class="opt-body">
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label" id="gens-label">{t('filters.gens')}</span>
+            <span class="mini-actions">
+              <button type="button" class="link-btn" data-check="gens" data-value="all">{t('filters.all')}</button>
+              <button type="button" class="link-btn" data-check="gens" data-value="none">{t('filters.none')}</button>
+            </span>
+          </div>
+          <div class="chips" role="group" aria-labelledby="gens-label">
+            {
+              regionList.map((r, i) => (
+                <label class="chip chip-gen">
+                  <input type="checkbox" name="gens" value={i + 1} checked />
+                  <span>
+                    <b>{i + 1}</b> {r}
+                  </span>
+                </label>
+              ))
+            }
+          </div>
+        </div>
 
-      <div class="field">
-        <span class="field-label" id="names-label">{t('game.names')}</span>
-        <div class="team-names" id="team-names" role="group" aria-labelledby="names-label"></div>
-      </div>
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label" id="types-label">{t('filters.types')}</span>
+            <span class="mini-actions">
+              <button type="button" class="link-btn" data-check="types" data-value="none">{t('filters.clear')}</button>
+            </span>
+          </div>
+          <p class="hint">{t('filters.types.hint')}</p>
+          <div class="chips" role="group" aria-labelledby="types-label">
+            {
+              types.map((type) => (
+                <label class="chip chip-type" style={`--type: var(--t-${type})`}>
+                  <input type="checkbox" name="types" value={type} />
+                  <span>{typeNames[lang][type]}</span>
+                </label>
+              ))
+            }
+          </div>
+        </div>
 
-      <div class="field" data-turns>
-        <span class="field-label" id="duration-label">{t('game.duration')}</span>
-        <div class="segmented" role="radiogroup" aria-labelledby="duration-label">
-          {
-            durations.map((d) => (
-              <label>
-                <input type="radio" name="duration" value={d} checked={d === 60} />
-                <span>{d}{t('game.seconds')}</span>
-              </label>
-            ))
-          }
+        <div class="field">
+          <span class="field-label" id="stage-label">{t('filters.stage')}</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="stage-label">
+            {
+              (['all', 'first', 'final'] as const).map((s) => (
+                <label>
+                  <input type="radio" name="stage" value={s} checked={s === 'all'} />
+                  <span>{t(`filters.stage.${s}`)}</span>
+                </label>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="switches">
+          <label class="switch"><input type="checkbox" name="legendary" checked role="switch" /><span>{t('filters.legendary')}</span></label>
+          <label class="switch"><input type="checkbox" name="mythical" checked role="switch" /><span>{t('filters.mythical')}</span></label>
+          <label class="switch"><input type="checkbox" name="starters" role="switch" /><span>{t('filters.starters')}</span></label>
         </div>
       </div>
+    </details>
 
-      <div class="field" data-silhouette>
-        <span class="field-label" id="cards-label">{t('game.cards')}</span>
-        <div class="segmented" role="radiogroup" aria-labelledby="cards-label">
-          {
-            cardCounts.map((n) => (
-              <label>
-                <input type="radio" name="cards" value={n} checked={n === 20} />
-                <span>{n}</span>
-              </label>
-            ))
-          }
+    <details class="opt" name="opciones">
+      <summary><span class="section-title">{t('display.title')}</span><span class="opt-sum" id="sum-display"></span></summary>
+      <div class="opt-body">
+        <div class="field" data-turns>
+          <span class="field-label" id="display-label">{t('display.show')}</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="display-label">
+            {
+              (['both', 'name', 'image'] as const).map((d) => (
+                <label>
+                  <input type="radio" name="display" value={d} checked={d === 'both'} />
+                  <span>{t(`display.${d}`)}</span>
+                </label>
+              ))
+            }
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label" id="art-label">{t('display.art')}</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="art-label">
+            <label><input type="radio" name="art" value="hd" checked /><span>{t('display.art.hd')}</span></label>
+            <label><input type="radio" name="art" value="pixel" /><span>{t('display.art.pixel')}</span></label>
+          </div>
+        </div>
+        <div class="field" data-turns>
+          <span class="field-label" id="control-label">{t('controls.title')}</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="control-label">
+            {
+              (['auto', 'tilt', 'tap'] as const).map((c) => (
+                <label>
+                  <input type="radio" name="control" value={c} checked={c === 'auto'} />
+                  <span>{t(`controls.${c}`)}</span>
+                </label>
+              ))
+            }
+          </div>
+        </div>
+        <div class="switches">
+          <label class="switch"><input type="checkbox" name="info" role="switch" /><span>{t('display.info')}</span></label>
+          <label class="switch" data-turns><input type="checkbox" name="invert" role="switch" /><span>{t('controls.invert')}</span></label>
+          <label class="switch"><input type="checkbox" name="sound" checked role="switch" /><span>{t('controls.sound')}</span></label>
+          <label class="switch"><input type="checkbox" name="vibration" checked role="switch" /><span>{t('controls.vibration')}</span></label>
         </div>
       </div>
-
-      <div class="field" data-silhouette>
-        <span class="field-label" id="cardtime-label">{t('game.cardTime')}</span>
-        <div class="segmented" role="radiogroup" aria-labelledby="cardtime-label">
-          {
-            cardTimes.map((n) => (
-              <label>
-                <input type="radio" name="cardTime" value={n} checked={n === 15} />
-                <span>{n ? `${n}${t('game.seconds')}` : t('game.noLimit')}</span>
-              </label>
-            ))
-          }
-        </div>
-      </div>
-    </fieldset>
-
-    <fieldset class="panel">
-      <legend>{t('display.title')}</legend>
-      <div class="field" data-turns>
-        <span class="field-label" id="display-label">{t('display.show')}</span>
-        <div class="segmented" role="radiogroup" aria-labelledby="display-label">
-          {
-            (['both', 'name', 'image'] as const).map((d) => (
-              <label>
-                <input type="radio" name="display" value={d} checked={d === 'both'} />
-                <span>{t(`display.${d}`)}</span>
-              </label>
-            ))
-          }
-        </div>
-      </div>
-      <div class="field">
-        <span class="field-label" id="art-label">{t('display.art')}</span>
-        <div class="segmented" role="radiogroup" aria-labelledby="art-label">
-          <label><input type="radio" name="art" value="hd" checked /><span>{t('display.art.hd')}</span></label>
-          <label><input type="radio" name="art" value="pixel" /><span>{t('display.art.pixel')}</span></label>
-        </div>
-      </div>
-      <div class="field" data-turns>
-        <span class="field-label" id="control-label">{t('controls.title')}</span>
-        <div class="segmented" role="radiogroup" aria-labelledby="control-label">
-          {
-            (['auto', 'tilt', 'tap'] as const).map((c) => (
-              <label>
-                <input type="radio" name="control" value={c} checked={c === 'auto'} />
-                <span>{t(`controls.${c}`)}</span>
-              </label>
-            ))
-          }
-        </div>
-      </div>
-      <div class="switches">
-        <label class="switch"><input type="checkbox" name="info" role="switch" /><span>{t('display.info')}</span></label>
-        <label class="switch" data-turns><input type="checkbox" name="invert" role="switch" /><span>{t('controls.invert')}</span></label>
-        <label class="switch"><input type="checkbox" name="sound" checked role="switch" /><span>{t('controls.sound')}</span></label>
-        <label class="switch"><input type="checkbox" name="vibration" checked role="switch" /><span>{t('controls.vibration')}</span></label>
-      </div>
-    </fieldset>
+    </details>
 
     <div class="start-bar">
+      <p class="pool" aria-live="polite"><output id="pool-count">…</output> <span>{t('filters.count')}</span></p>
       <button type="submit" class="btn btn-primary btn-xl" id="start-btn" disabled>
         <span id="start-label" data-ready={t('start')}>{t('loading')}</span>
       </button>
@@ -346,4 +356,27 @@ const clientText = {
 <script>
   import { initGame } from '../scripts/game/main';
   initGame();
+
+  // Resumen de cada grupo de opciones plegado, para no tener que abrirlo.
+  const form = document.getElementById('setup-form') as HTMLFormElement;
+  const L = JSON.parse(form.dataset.sum!);
+  const pool = document.getElementById('pool-count') as HTMLOutputElement;
+  const val = (n: string) => (form.querySelector<HTMLInputElement>(`[name="${n}"]:checked`)?.value ?? '');
+  const num = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value;
+  function summarize() {
+    const silhouette = val('mode') === 'silhouette';
+    const who = `${num('count')} ${(val('groupBy') === 'teams' ? L.teams : L.players).toLowerCase()}`;
+    const time = silhouette
+      ? `${val('cards')} ${L.pokemon} · ${Number(val('cardTime')) ? val('cardTime') + L.s : L.noLimit}`
+      : `${val('duration')}${L.s}`;
+    document.getElementById('sum-game')!.textContent = `${who} · ${time}`;
+    document.getElementById('sum-filters')!.textContent = `${pool.value} ${L.pokemon}`;
+    const ctl = silhouette ? '' : ` · ${L[val('control')]}`;
+    const snd = (form.elements.namedItem('sound') as HTMLInputElement).checked ? ` · ${L.sound}` : '';
+    document.getElementById('sum-display')!.textContent = `${L[val('art')]}${ctl}${snd}`;
+  }
+  form.addEventListener('input', () => requestAnimationFrame(summarize));
+  form.addEventListener('change', () => requestAnimationFrame(summarize));
+  new MutationObserver(summarize).observe(pool, { childList: true, characterData: true, subtree: true });
+  summarize();
 </script>

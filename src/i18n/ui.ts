@@ -46,7 +46,7 @@ export const ui = {
     'hero.lead':
       'Adivina por la silueta, con el móvil en la frente o con mímica. Elige el modo, ajusta qué Pokémon entran y juega por equipos o cada uno por su cuenta.',
 
-    'modes.title': '1. Elige el modo',
+    'modes.title': 'Modo de juego',
     'mode.classic': 'Clásico',
     'mode.classic.desc': 'Móvil en la frente. Tus amigos te dan pistas sin decir el nombre.',
     'mode.ask': 'Preguntas',
@@ -58,7 +58,7 @@ export const ui = {
     'mode.silhouette': '¿Quién es ese Pokémon?',
     'mode.silhouette.desc': 'Todos ven la silueta. El punto es para quien diga primero el nombre.',
 
-    'filters.title': '2. Qué Pokémon entran',
+    'filters.title': 'Qué Pokémon entran',
     'filters.gens': 'Generaciones',
     'filters.gen': 'Gen',
     'filters.all': 'Todas',
@@ -76,7 +76,7 @@ export const ui = {
     'filters.count': 'Pokémon en el mazo',
     'filters.empty': 'Ningún Pokémon cumple esos filtros.',
 
-    'game.title': '3. La partida',
+    'game.title': 'La partida',
     'game.duration': 'Tiempo por turno',
     'game.seconds': 's',
     'game.teams': 'Equipos',
@@ -92,7 +92,7 @@ export const ui = {
     'game.cardTime': 'Tiempo por Pokémon',
     'game.noLimit': 'Sin límite',
 
-    'display.title': '4. Pantalla y controles',
+    'display.title': 'Pantalla y controles',
     'display.show': 'Qué se muestra',
     'display.both': 'Imagen y nombre',
     'display.name': 'Solo nombre',
@@ -216,7 +216,7 @@ export const ui = {
     'hero.lead':
       'Guess from the silhouette, with the phone on your forehead or by acting it out. Pick a mode, choose which Pokémon show up and play in teams or on your own.',
 
-    'modes.title': '1. Pick a mode',
+    'modes.title': 'Pick a mode',
     'mode.classic': 'Classic',
     'mode.classic.desc': 'Phone on your forehead. Friends give clues without saying the name.',
     'mode.ask': 'Questions',
@@ -228,7 +228,7 @@ export const ui = {
     'mode.silhouette': 'Who’s That Pokémon?',
     'mode.silhouette.desc': 'Everyone sees the silhouette. First to say the name gets the point.',
 
-    'filters.title': '2. Which Pokémon',
+    'filters.title': 'Which Pokémon',
     'filters.gens': 'Generations',
     'filters.gen': 'Gen',
     'filters.all': 'All',
@@ -246,7 +246,7 @@ export const ui = {
     'filters.count': 'Pokémon in the deck',
     'filters.empty': 'No Pokémon match these filters.',
 
-    'game.title': '3. The game',
+    'game.title': 'The game',
     'game.duration': 'Time per turn',
     'game.seconds': 's',
     'game.teams': 'Teams',
@@ -262,7 +262,7 @@ export const ui = {
     'game.cardTime': 'Time per Pokémon',
     'game.noLimit': 'No limit',
 
-    'display.title': '4. Screen and controls',
+    'display.title': 'Screen and controls',
     'display.show': 'What is shown',
     'display.both': 'Image and name',
     'display.name': 'Name only',

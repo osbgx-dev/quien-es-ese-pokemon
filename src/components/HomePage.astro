@@ -37,15 +37,9 @@ const jsonLd = [
 ---
 
 <Base lang={lang} route="home" title={t('meta.title')} description={t('meta.description')} jsonLd={jsonLd}>
-  <section class="hero wrap">
-    <p class="kicker">{t('hero.kicker')}</p>
-    <h1>{t('hero.title')}</h1>
-    <p>{t('hero.lead')}</p>
-  </section>
-
   <Game lang={lang} />
 
-  <section id="como-jugar" class="content-section wrap" aria-labelledby="how-title">
+  <section id="como-jugar" class="content-section box" aria-labelledby="how-title">
     <h2 id="how-title">{t('how.title')}</h2>
     <ol class="steps">
       {
@@ -59,7 +53,7 @@ const jsonLd = [
     </ol>
   </section>
 
-  <section id="preguntas" class="content-section wrap faq" aria-labelledby="faq-title">
+  <section id="preguntas" class="content-section box faq" aria-labelledby="faq-title">
     <h2 id="faq-title">{t('faq.title')}</h2>
     {
       faqs.map((n) => (
